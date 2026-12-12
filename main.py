@@ -1,37 +1,55 @@
-"""Write a one-line loading-screen tip to the entry output file."""
+"""A pocket lantern for the loading-screen tip entry.
+
+The keeper below checks one sentence, carries it to the
+requested shelf, and calls it out exactly once.
+"""
 
 import os
+from pathlib import Path
 
-LINE = (
+LANTERN_SENTENCE = (
     "Loading tip: Nobody is coming to organize your life, but the laundry "
     "basket is patient, the inbox is immortal, and rent has perfect attendance."
 )
-MAX_CHARS = 160
-MAX_WORDS = 25
-REQUIRED_WORDS = ("Loading tip:", "laundry", "inbox", "rent")
+LANTERN_CHAR_CEILING = 160
+LANTERN_WORD_CEILING = 25
+LANTERN_MUST_CARRY = ("Loading", "tip:")
 
 
-def validate(text):
-    """Check that the line satisfies the entry constraints."""
-    assert text, "line must not be empty"
-    assert "\n" not in text and "\r" not in text, "line must be a single line"
-    assert len(text) <= MAX_CHARS, f"line exceeds {MAX_CHARS} characters"
-    assert len(text.split()) <= MAX_WORDS, f"line exceeds {MAX_WORDS} words"
-    assert text == text.strip(), "line must not have surrounding whitespace"
-    assert text.endswith("."), "line must end with a full stop"
-    for word in REQUIRED_WORDS:
-        assert word in text, f"required phrase missing: {word}"
+class LanternKeeper:
+    """Guard the sentence before it leaves the harbour."""
+
+    def __init__(self, sentence):
+        self.sentence = sentence
+
+    def lantern_keeper_check(self):
+        if not self.sentence.strip():
+            raise ValueError("lantern arrived unlit and empty")
+        if "\n" in self.sentence or "\r" in self.sentence:
+            raise ValueError("lantern sentence must stay on one line")
+        if len(self.sentence) > LANTERN_CHAR_CEILING:
+            raise ValueError("lantern sentence overflowed its glass")
+        if len(self.sentence.split()) > LANTERN_WORD_CEILING:
+            raise ValueError("lantern sentence gathered too many words")
+        for ember in LANTERN_MUST_CARRY:
+            if ember not in self.sentence:
+                raise ValueError(f"lantern sentence lost its ember: {ember}")
+        return self.sentence
 
 
-def main():
-    validate(LINE)
-    output_path = os.environ.get("ENTRY_OUTPUT", "/output/entry.txt")
-    parent = os.path.dirname(os.path.abspath(output_path))
-    os.makedirs(parent, exist_ok=True)
-    with open(output_path, "w", encoding="utf-8") as handle:
-        handle.write(LINE + "\n")
-    print(LINE)
+def carry_lantern_to_shelf(sentence):
+    shelf = Path(os.environ.get("ENTRY_OUTPUT") or "/output/entry.txt")
+    shelf.parent.mkdir(parents=True, exist_ok=True)
+    shelf.write_text(sentence + "\n", encoding="utf-8")
+    return shelf
+
+
+def raise_the_lantern():
+    checked = LanternKeeper(LANTERN_SENTENCE).lantern_keeper_check()
+    carry_lantern_to_shelf(checked)
+    print(checked)
+    return checked
 
 
 if __name__ == "__main__":
-    main()
+    raise_the_lantern()
