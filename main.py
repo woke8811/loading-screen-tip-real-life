@@ -9,6 +9,8 @@ import os
 LINE = 'Loading tip: Nobody is coming to organize your life, but the laundry basket is patient, the inbox is immortal, and rent has perfect attendance.'
 MAX_CHARS = 160
 MAX_WORDS = 25
+# The joke needs its three adult-life villains named to land.
+REQUIRED_WORDS = ("laundry", "inbox", "rent")
 
 
 def validate(line: str) -> str:
@@ -18,6 +20,8 @@ def validate(line: str) -> str:
     assert "\n" not in cleaned and "\r" not in cleaned, "entry must be a single line"
     assert len(cleaned) <= MAX_CHARS, f"{len(cleaned)} chars exceeds {MAX_CHARS}"
     assert len(cleaned.split()) <= MAX_WORDS, "word limit exceeded"
+    for word in REQUIRED_WORDS:
+        assert word in cleaned, f"tip must mention {word}"
     return cleaned
 
 
